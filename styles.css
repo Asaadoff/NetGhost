@@ -202,6 +202,7 @@ details p{padding-bottom:2em}
 .secondary{background:none;color:var(--ink);border:1px solid #89898e}
 .secondary:hover{color:var(--bg);background:var(--ink)}
 footer{padding-block:40px;border-top:1px solid var(--line)}
+footer .credit{color:var(--muted);font-size:14px;text-align:center}
 .back{min-height:44px;gap:14px;color:var(--muted)}
 .back svg{transform:rotate(-90deg)}
 
@@ -262,6 +263,8 @@ footer{padding-block:40px;border-top:1px solid var(--line)}
   h2{font-size:clamp(41px,9.7vw,68px);line-height:1.04}
   .contact h2{font-size:clamp(39px,9.8vw,66px)}
   .back{font-size:13px;gap:7px}
+  footer{flex-wrap:wrap;row-gap:8px}
+  footer .credit{order:3;width:100%;text-align:left}
 }
 @media(max-width:490px){
   .profiles{flex-direction:column;gap:12px;max-width:320px}
