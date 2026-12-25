@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050506">
+  <title data-az="NetGhost — Çoxoyunçulu oyunlarda hərəkət proqnozu">NetGhost — Motion prediction for multiplayer games</title>
+  <meta name="description" content="NetGhost is a game networking concept. Its Inertial Netcode model uses speed, direction and acceleration to estimate a player’s position between server updates." data-az="NetGhost oyunlar üçün şəbəkə konseptidir. Inertial Netcode modeli server yeniləmələri arasında oyunçunun mövqeyini sürət, istiqamət və təcil əsasında təxmin edir.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="main.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M3 12h17m-8-8 8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+  <a class="skip" href="#overview" data-az="Məzmuna keç">Skip to content</a>
+  <header class="mast">
+    <div class="wrap bar">
+      <a class="brand" href="#overview"><img src="assets/mark.svg" alt="" width="45" height="30">NetGhost</a>
+      <div class="tools">
+        <div class="languages" role="group" aria-label="Language" data-label="Dil">
+          <button lang="en" aria-label="English" aria-pressed="true">EN</button>
+          <span aria-hidden="true">/</span>
+          <button lang="az" aria-label="Azərbaycan dili" aria-pressed="false">AZ</button>
+        </div>
+        <a class="contact-link" href="#contact"><span data-az="Əlaqə">Contact</span><svg class="icon down-right" aria-hidden="true"><use href="#arrow"/></svg></a>
+        <button class="menu" aria-label="Menu" data-label="Menyu" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+      </div>
+      <nav id="nav" aria-label="Main navigation" data-label="Əsas naviqasiya">
+        <a href="#concept" data-az="Konsept">Concept</a>
+        <a href="#model" data-az="İş prinsipi">How it works</a>
+        <a href="#uses" data-az="Sınaq ssenariləri">Test scenarios</a>
+        <a href="#contact" data-az="Əlaqə">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section id="overview" class="hero" aria-labelledby="title" tabindex="-1">
+      <div class="wrap intro">
+        <p class="kicker">Inertial Netcode</p>
+        <h1 id="title"><span data-az="Hərəkət">Predicting</span><br><span data-az="proqnozu">motion</span><i>.</i></h1>
+        <p class="summary" data-az="NetGhost çoxoyunçulu oyunlar üçün şəbəkə konseptidir. Məqsəd paket gecikəndə və ya itəndə hərəkətin axıcı görünməsidir.">NetGhost is a networking concept for smoother multiplayer movement when server updates arrive late or go missing.</p>
+        <a href="#concept" class="cta"><span data-az="Konseptlə tanış ol">Explore the concept</span><svg class="icon down-right" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <figure class="scene">
+        <img class="art" src="assets/runner.jpg" alt="The orange outline marks the runner’s last reported position. The solid figure ahead shows the predicted position." data-az="Narıncı kontur qaçan oyunçunun son məlum mövqeyini, öndəki fiqur isə təxmin edilən mövqeyini göstərir." width="1536" height="1024" fetchpriority="high">
+        <figcaption aria-hidden="true">
+          <svg viewBox="0 0 1536 1024" class="leaders" aria-hidden="true">
+            <g color="#ff804d">
+              <path d="M581 297 515 159H444"/>
+              <circle cx="581" cy="297" r="11"/><circle cx="581" cy="297" r="4"/>
+            </g>
+            <g color="white">
+              <path class="wide" d="M1124 646 1182 748H1220"/>
+              <path class="narrow" d="M1124 646 1249 834H1297"/>
+              <circle cx="1124" cy="646" r="11"/><circle cx="1124" cy="646" r="4"/>
+            </g>
+          </svg>
+          <span class="pin received" data-az="Son mövqe">Last received</span>
+          <span class="pin predicted" data-az="Proqnoz">Predicted</span>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section id="concept" class="wrap chapter" aria-labelledby="problem">
+      <div class="row">
+        <p class="kicker" data-az="Problem">The problem</p>
+        <div>
+          <h2 id="problem" data-az="Oyunçu niyə geri sıçrayır?">Why does a player snap back?</h2>
+          <p data-az="Serverdən gələn məlumatın şəbəkə üzərindən ötürülməsi vaxt aparır. Paketlər gecikəndə, qeyri-bərabər fasilələrlə çatanda (jitter) və ya itəndə ekranda gördüyünüz mövqe artıq köhnəlmiş ola bilər.">Server updates take time to reach your game. If packets arrive late, at uneven intervals (jitter) or not at all, the position you see on screen can fall behind.</p>
+          <p data-az="Məsələn, rəqib artıq dönüb, amma sizin ekranda hələ də düz qaçır. Növbəti yeniləmə gələndə rəqib qəfil geri sıçraya (rubberbanding) və ya sanki başqa yerə teleport ola bilər.">Imagine an opponent has turned a corner but is still running straight on your screen. The next update can make them snap back (rubberbanding) or appear to teleport.</p>
+        </div>
+      </div>
+      <div class="row">
+        <p class="kicker">Inertial Netcode</p>
+        <div>
+          <h2 data-az="İki yeniləmə arasında hərəkət">Motion between updates</h2>
+          <p data-az="NetGhost son məlum mövqedən başlayaraq sürət, təcil və istiqamət əsasında oyunçunun və ya obyektin bir an sonra harada olacağını təxmin etməyi təklif edir.">NetGhost proposes starting from the last known position and using speed, acceleration and direction to estimate where a player or object might be a moment later.</p>
+        </div>
+      </div>
+      <ol class="sequence" aria-label="From update to correction" data-label="Yeniləmədən mövqe düzəlişinə qədər">
+        <li>
+          <svg viewBox="0 0 56 40" aria-hidden="true"><path d="M2 13h17M9 20h9M2 27h17"/><circle cx="35" cy="20" r="12"/><circle cx="35" cy="20" r="4" fill="currentColor"/></svg>
+          <h3 data-az="Server yeniləməsi">Server update</h3>
+          <p data-az="Oyun serverdən mövqe və hərəkət məlumatı alır.">The game receives a position and motion data from the server.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 56 40" aria-hidden="true"><path d="M5 10v20m46-20v20M5 20h46" stroke-dasharray="3 5"/><path d="M5 10v20m46-20v20"/></svg>
+          <h3 data-az="Fasilə">Update gap</h3>
+          <p data-az="Oyunçu hərəkət edir, amma növbəti paket hələ çatmayıb.">The player keeps moving while the next packet is still in transit.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 56 40" aria-hidden="true"><circle cx="8" cy="30" r="5"/><path d="M13 30Q30 30 41 15" stroke-dasharray="3 4"/><path d="m32 9 20-5-7 20-4-10Z" fill="currentColor"/></svg>
+          <h3 data-az="Hərəkət proqnozu">Motion prediction</h3>
+          <p data-az="Oyun qısa müddətə oyunçunu təxmin edilən mövqedə göstərə bilər.">The game could briefly render the player at the estimated position.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 56 40" aria-hidden="true"><circle cx="13" cy="10" r="8" stroke-dasharray="3 3"/><path d="M13 19q0 10 13 10m-5-5 5 5-5 5"/><circle cx="42" cy="29" r="9"/><circle cx="42" cy="29" r="3" fill="currentColor"/></svg>
+          <h3 data-az="Uyğunlaşdırma">Reconciliation</h3>
+          <p data-az="Yeni etibarlı məlumat gələndə oyun proqnozu serverin bildirdiyi mövqeyə uyğunlaşdırmalıdır.">The game must reconcile the estimate with the next reliable position from the server.</p>
+        </li>
+      </ol>
+      <p class="scope" data-az="Bu yanaşma pingi və ya paket itkisini azaltmır. Məqsəd onların ekrandakı hərəkətə təsirini yumşaltmaqdır. Qəfil dönüş və ya toqquşma proqnozu səhv çıxara bilər.">Prediction does not lower ping or reduce packet loss. The aim is to soften their visible effects. A sudden turn or collision can still make the prediction wrong.</p>
+    </section>
+
+    <section id="model" class="model chapter" aria-labelledby="how">
+      <div class="wrap">
+        <p class="kicker" data-az="İş prinsipi">How it works</p>
+        <h2 id="how" data-az="Eyni hərəkət, iki yanaşma">One movement, two approaches</h2>
+        <div class="lab">
+          <p id="disclaimer" data-az="Konseptual illüstrasiya. Hər iki tərəfdə eyni hərəkət və eyni gecikmə göstərilir. Performans ölçülmür.">Conceptual illustration. Both views simulate the same motion and delay. No performance is measured.</p>
+          <div class="demo">
+            <svg class="symbols" aria-hidden="true">
+              <defs>
+                <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 4V0H4" stroke="#565659" stroke-width="2"/></pattern>
+                <g id="track">
+                  <path fill="url(#grid)" d="M0 0h640v250H0z"/>
+                  <ellipse cx="320" cy="125" rx="260" ry="76" transform="rotate(-6 320 125)" fill="none" stroke="#87878c" stroke-dasharray="4 8" stroke-width="2.5"/>
+                </g>
+                <path id="craft" d="M-19-14 24 0-19 14-11 0Z" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+                <linearGradient id="trail" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#ff642e" stop-opacity="0"/>
+                  <stop offset="1" stop-color="#ff743a"/>
+                </linearGradient>
+              </defs>
+            </svg>
+            <div class="comparison">
+              <figure>
+                <h3 data-az="NetGhost olmadan">Without NetGhost</h3>
+                <svg viewBox="0 0 640 250" class="plot" aria-hidden="true">
+                  <use href="#track"/>
+                  <g id="snapshots" color="#ff723e" fill="#381b12">
+                    <g opacity=".14"><use href="#craft"/></g>
+                    <g opacity=".28"><use href="#craft"/></g>
+                    <g opacity=".48"><use href="#craft"/></g>
+                  </g>
+                  <g id="last" color="#ff723e" fill="#381b12"><use href="#craft"/></g>
+                </svg>
+                <figcaption data-az="Ox yalnız paket gələndə yerini dəyişir. Solğun oxlar əvvəlki mövqeləri göstərir.">The arrow moves only when a packet arrives. Faded arrows mark earlier positions.</figcaption>
+              </figure>
+              <figure>
+                <h3 data-az="NetGhost ilə">With NetGhost</h3>
+                <svg viewBox="0 0 640 250" class="plot" aria-hidden="true">
+                  <use href="#track"/>
+                  <path id="gap" stroke="url(#trail)" stroke-width="6" stroke-linecap="round"/>
+                  <g id="next" color="#fff" fill="#fff"><use href="#craft"/></g>
+                </svg>
+                <figcaption data-az="Ox paketlər arasında da proqnoz üzrə irəliləyir. Narıncı iz onun yolunu göstərir.">The arrow keeps moving between packets. The orange trail shows its predicted path.</figcaption>
+              </figure>
+            </div>
+            <div class="demo-controls">
+              <div class="readout">
+                <label for="delay" data-az="Yeniləmələr arasındakı fasilə">Delay between updates</label>
+                <output for="delay" aria-hidden="true">120 ms</output>
+              </div>
+              <input id="delay" type="range" min="0" max="250" value="120" step="5" aria-describedby="hint disclaimer">
+              <div class="ends" aria-hidden="true"><span>0 ms</span><span>250 ms</span></div>
+            </div>
+          </div>
+          <p id="hint" data-az="Fasiləni artırdıqca soldakı sıçrayışlar böyüyür. Bu nümunədə obyekt sabit sürətlə dairə üzrə hərəkət edir. Qəfil istiqamət dəyişikliyi proqnozu səhv çıxara bilər.">Longer delays make the jumps on the left larger. This example assumes steady circular motion. A sudden change of direction could make the prediction wrong.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="uses" class="wrap chapter row" aria-labelledby="cases">
+      <p class="kicker" data-az="Sınaq ssenariləri">Test scenarios</p>
+      <div>
+        <h2 id="cases" data-az="Studiyalar üçün üç sınaq">Three tests for game studios</h2>
+        <details open>
+          <summary data-az="Atışma oyununda qəfil dönüş">A sudden turn in a shooter</summary>
+          <p data-az="Rəqib qaçarkən qəfil istiqamətini dəyişir. Eyni paket ardıcıllığı ilə proqnozu və interpolyasiyanı müqayisə edin. Hansında mövqe düzəlişi daha çox nəzərə çarpır?">Replay the same packets with prediction and with interpolation. Which makes the correction less visible when a sprinting opponent changes direction?</p>
+        </details>
+        <details>
+          <summary data-az="Yarışda qəfil əyləcləmə">Hard braking in a race</summary>
+          <p data-az="Digər sürücü döngədən əvvəl qəfil əyləcə basır. Növbəti paket gələndə proqnozla serverin bildirdiyi mövqe arasındakı məsafəni ölçün.">A driver brakes hard before a bend. When the next update arrives, measure how far the predicted car has moved past the reported position.</p>
+        </details>
+        <details>
+          <summary data-az="Komanda yoldaşının tullanışı">A teammate’s jump</summary>
+          <p data-az="Komanda yoldaşınız havada olarkən bir paket itir. Oyunçu yerə enəndə ekrandakı mövqeyi qəfil dəyişirmi?">Drop one update while a teammate is in midair. Does their character shift abruptly on landing?</p>
+        </details>
+      </div>
+    </section>
+
+    <section id="contact" class="contact chapter" aria-labelledby="talk">
+      <div class="wrap">
+        <p class="kicker" data-az="Əlaqə">Contact</p>
+        <h2 id="talk" data-az="Oyununuzda hansı problemlə rastlaşmısınız?">Where does movement break down in your game?</h2>
+        <p data-az="Konkret oyun anını təsvir etmək və ya sınaq təklif etmək üçün LinkedIn-də yazın.">Share a case from your game or suggest a test on LinkedIn.</p>
+        <div class="profiles">
+          <a class="cta" href="https://www.linkedin.com/in/umid-asadov/"><span data-az="LinkedIn profili">LinkedIn profile</span><svg class="icon up-right" aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a class="cta secondary" href="https://github.com/Asaadoff"><span data-az="GitHub profili">GitHub profile</span><svg class="icon up-right" aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <span class="brand"><img src="assets/mark.svg" width="45" height="30" alt="">NetGhost</span>
+    <a class="back" href="#overview"><span data-az="Yuxarı qayıt">Back to top</span><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
+</body>
+</html>
