@@ -1,45 +1,55 @@
 # NetGhost
 
-Bir səhifəlik statik EN/AZ təqdimat saytıdır. Paket meneceri, build və xarici servis tələb etmir.
+**Motion between server updates.**
 
-## Lokal baxış
+NetGhost is a B2B game networking concept for multiplayer games. Its proposed *Inertial Netcode* approach uses the last known position, velocity, acceleration and direction to estimate short-term movement while a new server update is in transit. When reliable data arrives, the game would need to reconcile that estimate with the server position.
 
-`index.html` faylını brauzerdə açın və ya layihə qovluğunda bu əmri işlədin.
+**[Explore the live site](https://netghost.vercel.app/)** · [Discuss a test on LinkedIn](https://www.linkedin.com/in/umid-asadov/)
+
+![A runner and an orange trace representing the last received position](assets/runner.jpg)
+
+## The problem
+
+Late, unevenly spaced or missing packets can leave a remote player at an outdated position on screen. The next server update may then produce a visible snap or teleport. NetGhost explores whether a short motion estimate could make the gap between updates appear more continuous.
+
+Prediction does not reduce actual ping or packet loss. Sudden turns and collisions can make an estimate wrong. **This is a concept, with no published performance measurements, production SDK or customer results.**
+
+## Explore the comparison
+
+The **How it works** section shows the same looping path with and without a motion estimate.
+
+| View | What the illustration shows |
+| --- | --- |
+| Without NetGhost | The orange marker holds its last received position, then jumps when a simulated update arrives. Faded markers show earlier positions. |
+| With NetGhost | The white marker continues along the path between simulated updates. Its orange trail shows the estimated motion. |
+
+Change the delay slider to compare both views immediately. At **0 ms**, their positions coincide. The path assumes steady circular motion. The numbers are illustration controls, **not network measurements or a performance benchmark**. The animation pauses when it leaves the viewport and becomes a still frame when reduced motion is requested.
+
+The site also explains the proposed update → gap → prediction → reconciliation sequence and suggests three scenarios a game studio could test. Content is available in English and Azerbaijani.
+
+## Run locally
+
+No dependencies, package manager or build step are required. From the project directory, run
 
 ```powershell
 python -m http.server 8061 --bind 127.0.0.1
 ```
 
-[Saytı açın](http://127.0.0.1:8061/). Serveri dayandırmaq üçün həmin terminalda Ctrl+C basın.
+Then open [http://127.0.0.1:8061/](http://127.0.0.1:8061/). You can also open `index.html` directly.
 
-## Fayllar
+## Project files
 
-- `index.html` bölmələr, keçidlər və iki dildə mətnləri saxlayır. İngilis mətni HTML-də, Azərbaycan mətni `data-az` və `data-label` atributlarındadır.
-- `styles.css` görünüşü, adaptiv tərtibatı və azaldılmış hərəkət rejimini idarə edir.
-- `main.js` menyu, dil yaddaşı, illüstrasiya və animasiyaları idarə edir. Dil seçimi yalnız brauzerin lokal yaddaşında saxlanır.
-- Canlı serverə yerləşdirmək üçün bu üç faylı və `assets/` qovluğunu eyni quruluşda köçürmək kifayətdir. Əlaqə bölməsində [LinkedIn](https://www.linkedin.com/in/umid-asadov/) və [GitHub](https://github.com/Asaadoff) profilləri var.
+| Path | Purpose |
+| --- | --- |
+| `index.html` | Page content, semantic structure and English/Azerbaijani text |
+| `styles.css` | Layout, responsive design, focus styles and reduced-motion styling |
+| `main.js` | Language switch, mobile navigation and conceptual animation |
+| `assets/` | Original mark and artwork, local Inter font and its license |
 
-## İnteraktiv nümunə
+The site is static and deploys from the repository's `main` branch on Vercel. It uses no analytics, tracking scripts or contact form.
 
-Sürgü son yeniləmədən keçən şərti vaxtı dəyişir. Narıncı ox son məlum mövqeyi, ağ ox isə proqnozu göstərir. Vaxt artdıqca oxlar eyni trayektoriya boyunca mərkəzdən uzaqlaşır. 0 ms-də işarələr üst-üstə düşür. Bu, konseptual illüstrasiyadır. Şəbəkəyə sorğu göndərilmir, gecikmə və performans ölçülmür.
+## Credits
 
-## Vizual mənbələr
+Created by **Umid Asadov**. The NetGhost mark and SVG illustrations were made for this project. The runner artwork was generated for this project with ImageGen. The local [Inter font](https://github.com/google/fonts/tree/main/ofl/inter) is distributed under the [SIL Open Font License](assets/OFL.txt).
 
-- NetGhost işarəsi (`assets/mark.svg`), SVG qrafikləri və mövqe işarələri layihə üçün hazırlanıb.
-- [Inter](https://github.com/google/fonts/tree/main/ofl/inter) dəyişən şrifti yerli WOFF2 faylına çevrilib. SIL Open Font License 1.1 lisenziyası [assets/OFL.txt](assets/OFL.txt) faylındadır.
-- [Əsas səhnə](assets/runner.jpg) daxili ImageGen aləti ilə bu layihə üçün yaradılıb və JPEG kimi kodlaşdırılıb. TikTok videosu yalnız kompozisiya istinadı kimi istifadə edilib.
-
-<details>
-<summary>ImageGen üçün son mətn</summary>
-
-```text
-Use case: stylized-concept
-Asset type: full-bleed cinematic videogame key art, horizontal landscape 3:2 image. ONLY the artwork, no text, no user interface.
-Primary request: A striking double-exposure action photograph of a single mysterious futuristic armored parkour athlete in a powerful full sprint to the RIGHT, with ONE trailing burnt orange digital ghost of himself displaced to his LEFT. Two distinct readable running silhouettes, staggered horizontally, partially overlapping. A premium AAA sci-fi game launch campaign with brutal realism and immaculate couture industrial design.
-Composition: low camera almost perfectly side-on with slight three-quarter view of the sprinter's chest, full figure. The main real sprinter dominates the RIGHT half, head at 73 percent across and 22 percent down, torso lunging forward, one forearm punching forward, other arm sweeping way back, bent front knee high, other leg stretching back, powerful dynamic silhouette. Athlete entirely visible from helmet to boots in frame. The head of the trailing echo is 43 percent across, a little lower, same scale and similar sprinting pose from an instant earlier, clearly readable helmet and shoulders. The leftmost quarter is empty black negative space with fine fading horizontal trails. Generous near-black space above the heads and beneath the boots. 
-Subject: ultra-detailed stealth matte black carbon and dark gunmetal sleek biomechanical armor on an athletic human body with articulated hard surface plates over ribbed technical fabric and joints, elegant faceted full-face black racing helmet with sliver of fiery luminous vermilion orange eye visor, a few tiny bright orange running light seams on suit. Razor sharp glints of silver edge light defining every contour. No weapons. Entirely original design. The afterimage on the LEFT is translucent dark and rendered in intricately fine glowing ORANGE point-cloud mesh particles with thin orange illuminated contours, dissolving in a stream of sparse horizontal data streaks and embers trailing behind to left. This hologram must feel ethereal, with a very distinct head and leg shape. 
-Backdrop: night, minimal charcoal smoky atmosphere over wet uneven obsidian rocky ground near bottom with slight glistening orange reflections of the digital ghost, dust and shards kicked up off the ground. Concentrated cloudy silver-gray mist backlighting behind the main figure so his black shape reads powerfully, tapering to pure black in corners, top and left. Chiaroscuro, rich crushed blacks, fine film grain. High contrast, nearly monochrome grayscale except for the controlled hot vermilion orange accents. No blue. Cinematic live action VFX, hyperreal, crisp focus. 
-Avoid typography, letters, numbers, interface, logos, framing, border, watermarks, graphic labels, arcs, overly busy background, buildings, flat illustration, cartoon, capes, weapons, extra people or duplicate heads beyond these two.
-```
-
-</details>
+For a concrete multiplayer test case or technical discussion, [connect on LinkedIn](https://www.linkedin.com/in/umid-asadov/).
